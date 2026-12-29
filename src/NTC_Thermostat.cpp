@@ -34,7 +34,7 @@
 
   #define MODE_HEATING  0       
   #define MODE_COOLING  1
-  int switchForMode = A1;               // digital port for switch heating (open) to cooling (closed) - 1 for board 0.2, 13 for board 0.1
+  int switchForMode = A1;               // digital port A1 for switch heating (open) to cooling (closed) - was 1 for board 0.2, 13 for board 0.1
 #endif
 
 #define isRelay
