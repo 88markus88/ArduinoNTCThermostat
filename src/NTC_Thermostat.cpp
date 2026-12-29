@@ -1,6 +1,6 @@
 #define PROGNAME  "NTC_Thermostat.cpp"
-#define PROGVERSION "V0.03"
-#define PROGDATE "2021-11-10"
+#define PROGVERSION "V0.04"
+#define PROGDATE "2026-12-29"
 
 #include <Arduino.h>
 #include <avr/wdt.h>
@@ -34,7 +34,7 @@
 
   #define MODE_HEATING  0       
   #define MODE_COOLING  1
-  int switchForMode = 0;               // digital port for switch heating (open) to cooling (closed)
+  int switchForMode = A1;               // digital port for switch heating (open) to cooling (closed) - 1 for board 0.2, 13 for board 0.1
 #endif
 
 #define isRelay
@@ -68,13 +68,32 @@
 #endif  // isDisplay
 
 // state machine states & variable for heater control
+/*
 #define stHEATING 1
 #define stOVERHEATED 2
 #define stFAIL 3
 #define stCOOLING 4
 #define stOVERCOOLED 5
+*/
 
-int heaterState = 0;
+typedef enum {
+    stHEATING,    // 0
+    stOVERHEATED, // 1
+    stFAIL,       // 2
+    stCOOLING,    // 3
+    stOVERCOOLED, // 4
+    STATE_COUNT   // Helper to track total states
+} SystemState;
+
+const char* STATE_NAMES[] = {
+    "stHEATING",
+    "stOVERHEATED",
+    "stFAIL",
+    "stCOOLING",
+    "stOVERCOOLED"
+};
+
+SystemState heaterState = stHEATING;
 
 // thermostatat mode: heating or cooling
 int thermostatMode = 0;      // 0= heating, dip open. 1=cooling, dip closed
@@ -108,13 +127,15 @@ int getHeaterState(float actTemp)
   {
     switch(heaterState){
       case (stHEATING):
-        if(actTemp >= targetTemp)
+        //if(actTemp >= targetTemp)
+        if(actTemp >= targetTemp + tempHysteresis)
           heaterState = stOVERHEATED;
         if(actTemp < -300)
           heaterState = stFAIL;
         break;
       case (stOVERHEATED):
-        if(actTemp < targetTemp - tempHysteresis)
+        //if(actTemp < targetTemp - tempHysteresis)
+        if(actTemp < targetTemp)
           heaterState = stHEATING;
         if(actTemp < -300)
           heaterState = stFAIL;  
@@ -134,13 +155,15 @@ int getHeaterState(float actTemp)
   {
     switch(heaterState){
       case (stCOOLING):
-        if(actTemp <= targetTemp)
+        //if(actTemp <= targetTemp)
+        if(actTemp <= targetTemp - tempHysteresis)
           heaterState = stOVERCOOLED;
         if(actTemp < -300)
           heaterState = stFAIL;
         break;
       case (stOVERCOOLED):
-        if(actTemp > targetTemp + tempHysteresis)
+        //if(actTemp > targetTemp + tempHysteresis)
+        if(actTemp > targetTemp)
           heaterState = stCOOLING;
         if(actTemp < -300)
           heaterState = stFAIL;  
@@ -400,7 +423,8 @@ void loop() {
   // get and update the heater state in state machine
   getHeaterState(tempC);
   #ifndef isPlotter
-    sprintf(printstring," Thermostat mode: %d Heater state: %d  \n",thermostatMode, heaterState);
+    sprintf(printstring," Thermostat mode: %d Heater state: %d %s \n",
+      thermostatMode, heaterState, STATE_NAMES[heaterState]);
     Serial.print(printstring);
   #endif  
 
