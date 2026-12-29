@@ -18,6 +18,8 @@ A SSD1306 compatible OLED display can be fitted as an option to display detailed
 ## PCB
 The PCB has been designed in Kicad. Kicad files are included in this repository, also the Gerber files that can directly be used to order the PCBs
 
+Board had to be changed manually by cutting the connection and running a wire: neither Pin 1 (collides with serial) nor Pin 13 (internal LED) works properly, therefore moved connection of bridge to A1. Code adjusted accordingly. PCB layout should be changed with a later version.
+
 ![PCB](https://github.com/88markus88/ArduinoNTCThermostat/blob/main/Pictures/ArduinoNTCThermostat%20V0.2%20PCB.jpg)
 ![PCB](https://github.com/88markus88/ArduinoNTCThermostat/blob/main/Pictures/ArduinoNTCThermostat%20V0.2%203D-1.jpg)
 ![PCB](https://github.com/88markus88/ArduinoNTCThermostat/blob/main/Pictures/ArduinoNTCThermostat%20V0.2%203D-2.jpg)
